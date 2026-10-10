@@ -1,55 +1,11 @@
 import { computed, ref } from 'vue'
+
 import { defineStore } from 'pinia'
 
-// ============================================
-// TYPES
-// ============================================
-export type UserRole = 'directora' | 'docente' | 'padre'
+import type { LoginResponse, User, UserRole } from '@/shared/interfaces/api'
+import { api } from '@/shared/services/api'
 
-export interface User {
-  id: string
-  name: string
-  email: string
-  role: UserRole
-  section?: string // Solo para docentes
-}
-
-// ============================================
-// MOCK DATA - Cuentas de prueba
-// ============================================
-const MOCK_USERS: Record<string, { password: string; user: User }> = {
-  // Directora - acceso total
-  '12345678': {
-    password: '123456',
-    user: {
-      id: '1',
-      name: 'María García',
-      email: 'maria@semillitas.edu.pe',
-      role: 'directora',
-    },
-  },
-  // Docente - acceso a asistencia y notas
-  '87654321': {
-    password: '123456',
-    user: {
-      id: '2',
-      name: 'Ana López',
-      email: 'ana@semillitas.edu.pe',
-      role: 'docente',
-      section: 'A',
-    },
-  },
-  // Padre - solo lectura
-  '11223344': {
-    password: '123456',
-    user: {
-      id: '3',
-      name: 'Carlos Pérez',
-      email: 'carlos@email.com',
-      role: 'padre',
-    },
-  },
-}
+export type { User, UserRole }
 
 // ============================================
 // STORE
@@ -90,25 +46,28 @@ export const useAuthStore = defineStore('auth', () => {
   async function login(dni: string, password: string): Promise<boolean> {
     isLoading.value = true
 
-    // Simular delay de API
-    await new Promise((resolve) => setTimeout(resolve, 800))
+    try {
+      const { data } = await api.post<LoginResponse>('/api/auth/login', { dni, password })
 
-    const mockData = MOCK_USERS[dni]
-
-    if (mockData && mockData.password === password) {
-      user.value = mockData.user
-      token.value = `mock-token-${Date.now()}`
+      user.value = {
+        id: data.user.id,
+        name: data.user.name,
+        email: data.user.email ?? '',
+        role: data.user.role,
+        section: data.user.section ?? undefined,
+      }
+      token.value = data.token
 
       // Guardar en localStorage para persistir
-      localStorage.setItem('auth_user', JSON.stringify(mockData.user))
-      localStorage.setItem('auth_token', token.value)
+      localStorage.setItem('auth_user', JSON.stringify(user.value))
+      localStorage.setItem('auth_token', data.token)
 
-      isLoading.value = false
       return true
+    } catch {
+      return false
+    } finally {
+      isLoading.value = false
     }
-
-    isLoading.value = false
-    return false
   }
 
   function logout() {
