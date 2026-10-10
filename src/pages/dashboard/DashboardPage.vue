@@ -21,7 +21,7 @@
     <!-- Contenido principal -->
     <main class="mx-auto -mt-4 max-w-7xl px-4">
       <!-- Resumen de matrícula (directora y docente) -->
-      <section v-if="canViewEnrollmentStats" class="mb-6">
+      <section v-if="canViewEnrollmentStats && statsLoaded" class="mb-6">
         <div class="grid grid-cols-2 gap-4">
           <!-- Turno Mañana -->
           <div class="rounded-2xl bg-white p-5 shadow-sm">
@@ -31,7 +31,7 @@
               </div>
               <span class="label text-gray-600">Mañana</span>
             </div>
-            <p class="display text-primary text-3xl font-bold">85</p>
+            <p class="display text-primary text-3xl font-bold">{{ stats.manana }}</p>
             <p class="small text-gray-400">niños matriculados</p>
           </div>
 
@@ -43,7 +43,7 @@
               </div>
               <span class="label text-gray-600">Tarde</span>
             </div>
-            <p class="display text-secondary text-3xl font-bold">65</p>
+            <p class="display text-secondary text-3xl font-bold">{{ stats.tarde }}</p>
             <p class="small text-gray-400">niños matriculados</p>
           </div>
         </div>
@@ -118,31 +118,12 @@
           </router-link>
         </div>
       </section>
-
-      <!-- Resumen de asistencia de hoy (directora y docente) -->
-      <section v-if="authStore.permissions.canAccessAttendance">
-        <h2 class="h4 mb-4 text-gray-800">Asistencia de Hoy</h2>
-        <div class="rounded-2xl bg-white p-5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-green-100">
-                <IconUserCheck class="h-5 w-5 text-green-600" />
-              </div>
-              <div>
-                <p class="label font-medium text-gray-800">Docentes presentes</p>
-                <p class="small text-gray-400">Turno mañana</p>
-              </div>
-            </div>
-            <p class="display text-2xl font-bold text-green-600">12/15</p>
-          </div>
-        </div>
-      </section>
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import {
@@ -154,9 +135,10 @@ import {
   IconLogout,
   IconMoon,
   IconSun,
-  IconUserCheck,
 } from '@tabler/icons-vue'
 
+import { buscarNinos } from '@/shared/services/matricula.service'
+import { getSalones } from '@/shared/services/salon.service'
 import { useAuthStore } from '@/stores/auth.store'
 
 const authStore = useAuthStore()
@@ -180,6 +162,32 @@ const roleLabel = computed(() => {
 const canViewEnrollmentStats = computed(
   () => authStore.userRole === 'directora' || authStore.userRole === 'docente',
 )
+
+const stats = ref({ manana: 0, tarde: 0, total: 0 })
+const statsLoaded = ref(false)
+
+async function loadStats() {
+  if (!canViewEnrollmentStats.value) return
+  try {
+    const [ninos, salones] = await Promise.all([buscarNinos(''), getSalones()])
+    const map: Record<number, string> = {}
+    for (const s of salones) map[s.id] = s.turno
+
+    let manana = 0
+    let tarde = 0
+    for (const n of ninos) {
+      const turno = n.salonId != null ? map[n.salonId] : undefined
+      if (turno === 'MANANA') manana++
+      else if (turno === 'TARDE') tarde++
+    }
+    stats.value = { manana, tarde, total: ninos.length }
+    statsLoaded.value = true
+  } catch {
+    /* el dashboard sigue funcionando sin stats */
+  }
+}
+
+onMounted(loadStats)
 
 // Cerrar sesión
 function handleLogout() {
