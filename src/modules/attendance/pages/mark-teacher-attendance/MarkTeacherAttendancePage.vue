@@ -43,43 +43,87 @@
         <!-- Hora actual -->
         <div class="mb-6 rounded-2xl bg-white p-6 text-center shadow-sm">
           <p class="small mb-1 text-gray-400">Hora actual</p>
-          <p class="display text-4xl font-bold text-gray-800">08:32:15</p>
-          <p class="label text-secondary mt-2">Turno: Mañana</p>
+          <p class="display text-4xl font-bold text-gray-800">{{ now }}</p>
+          <p class="label text-secondary mt-2">
+            Turno: {{ now < '12:00' ? 'Mañana' : 'Tarde' }} • {{ todayLabel }}
+          </p>
         </div>
+
+        <p
+          v-if="ownError"
+          class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600"
+        >
+          {{ ownError }}
+        </p>
+        <p
+          v-if="ownSuccess"
+          class="mb-4 rounded-xl bg-green-50 px-4 py-3 text-sm font-medium text-green-600"
+        >
+          {{ ownSuccess }}
+        </p>
 
         <!-- Botones de marcar -->
         <div class="mb-6 grid grid-cols-2 gap-4">
           <!-- Marcar Entrada -->
           <button
-            class="border-primary bg-primary/5 hover:bg-primary flex flex-col items-center rounded-2xl border-2 p-6 transition-all hover:text-white"
+            @click="markEntrada"
+            :disabled="!!miHoy?.horaEntrada || ownSaving"
+            class="border-primary bg-primary/5 hover:bg-primary flex flex-col items-center rounded-2xl border-2 p-6 transition-all hover:text-white disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-primary/5 disabled:hover:text-inherit"
           >
             <IconLogin class="text-primary mb-3 h-12 w-12" />
             <span class="h5 text-primary">Entrada</span>
-            <span class="small text-gray-400">07:00 AM</span>
+            <span class="small text-gray-400">
+              {{ miHoy?.horaEntrada ? formatTime(miHoy.horaEntrada) : '07:00 AM' }}
+            </span>
           </button>
 
           <!-- Marcar Salida -->
           <button
-            class="hover:border-secondary hover:bg-secondary/5 flex flex-col items-center rounded-2xl border-2 border-gray-200 bg-gray-50 p-6 transition-all"
+            @click="markSalida"
+            :disabled="!miHoy?.horaEntrada || !!miHoy?.horaSalida || ownSaving"
+            class="hover:border-secondary hover:bg-secondary/5 flex flex-col items-center rounded-2xl border-2 border-gray-200 bg-gray-50 p-6 transition-all disabled:cursor-not-allowed disabled:opacity-60"
           >
             <IconLogout class="mb-3 h-12 w-12 text-gray-400" />
             <span class="h5 text-gray-400">Salida</span>
-            <span class="small text-gray-400">12:00 PM</span>
+            <span class="small text-gray-400">
+              {{ miHoy?.horaSalida ? formatTime(miHoy.horaSalida) : '12:00 PM' }}
+            </span>
           </button>
         </div>
 
         <!-- Último registro -->
         <div class="rounded-2xl bg-white p-4 shadow-sm">
           <div class="flex items-center gap-3">
-            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-green-100">
-              <IconCheck class="h-5 w-5 text-green-600" />
+            <div
+              class="flex h-10 w-10 items-center justify-center rounded-xl"
+              :class="miHoy?.horaEntrada ? 'bg-green-100' : 'bg-gray-100'"
+            >
+              <IconCheck
+                v-if="miHoy?.horaEntrada"
+                class="h-5 w-5 text-green-600"
+              />
+              <IconClock v-else class="h-5 w-5 text-gray-400" />
             </div>
             <div class="flex-1">
-              <p class="label font-medium text-gray-800">Último registro</p>
-              <p class="small text-gray-500">Hoy • Entrada: 07:58 AM</p>
+              <p class="label font-medium text-gray-800">Registro de hoy</p>
+              <p class="small text-gray-500">
+                <template v-if="miHoy?.horaEntrada">
+                  Entrada: {{ formatTime(miHoy.horaEntrada) }} • Salida:
+                  {{ formatTime(miHoy.horaSalida) }}
+                </template>
+                <template v-else>Aún no has marcado tu entrada.</template>
+              </p>
             </div>
-            <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
-              Puntual
+            <span
+              v-if="miHoy?.horaEntrada"
+              class="rounded-full px-3 py-1 text-xs font-medium"
+              :class="
+                miHoy.horaEntrada <= '08:00'
+                  ? 'bg-green-100 text-green-700'
+                  : 'bg-yellow-100 text-yellow-700'
+              "
+            >
+              {{ miHoy.horaEntrada <= '08:00' ? 'Puntual' : 'Tardanza' }}
             </span>
           </div>
         </div>
@@ -87,124 +131,105 @@
 
       <!-- Tab: Asistencia Niños -->
       <div v-if="activeTab === 'children'">
-        <!-- Selector de sección -->
+        <!-- Selector de salón -->
         <div class="mb-4">
-          <select
-            class="focus:border-secondary w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-gray-700 shadow-sm focus:outline-none"
-          >
-            <option value="">Seleccionar sección</option>
-            <option value="A" selected>Sección A</option>
-            <option value="B">Sección B</option>
-            <option value="C">Sección C</option>
-          </select>
+          <AppSelect
+            v-model="selectedSalonId"
+            :options="salonOptions"
+            placeholder="Seleccionar salón"
+            @update:model-value="onSalonChange"
+          />
         </div>
+
+        <p
+          v-if="errorMessage"
+          class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600"
+        >
+          {{ errorMessage }}
+        </p>
+        <p
+          v-if="savedMessage"
+          class="mb-4 rounded-xl bg-green-50 px-4 py-3 text-sm font-medium text-green-600"
+        >
+          {{ savedMessage }}
+        </p>
 
         <!-- Resumen -->
         <div class="mb-4 flex gap-3">
           <div class="flex-1 rounded-xl bg-green-50 p-3 text-center">
-            <p class="display text-lg font-bold text-green-600">18</p>
+            <p class="display text-lg font-bold text-green-600">{{ presentes }}</p>
             <p class="small text-gray-500">Presentes</p>
           </div>
           <div class="flex-1 rounded-xl bg-red-50 p-3 text-center">
-            <p class="display text-lg font-bold text-red-500">2</p>
+            <p class="display text-lg font-bold text-red-500">{{ ausentes }}</p>
             <p class="small text-gray-500">Ausentes</p>
           </div>
           <div class="flex-1 rounded-xl bg-gray-100 p-3 text-center">
-            <p class="display text-lg font-bold text-gray-700">20</p>
+            <p class="display text-lg font-bold text-gray-700">{{ total }}</p>
             <p class="small text-gray-500">Total</p>
           </div>
         </div>
 
+        <p v-if="loadingChildren" class="py-8 text-center text-gray-500">Cargando niños...</p>
+        <p
+          v-else-if="selectedSalonId && children.length === 0"
+          class="py-8 text-center text-gray-500"
+        >
+          Este salón no tiene niños registrados.
+        </p>
+        <p v-else-if="!selectedSalonId" class="py-8 text-center text-gray-500">
+          Selecciona un salón para ver los niños
+        </p>
+
         <!-- Lista de niños -->
-        <div class="space-y-3">
-          <!-- Niño 1 -->
-          <div class="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm">
+        <div v-else class="space-y-3">
+          <div
+            v-for="nino in children"
+            :key="nino.id"
+            class="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm"
+          >
             <div class="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-full">
-              <span class="label text-primary">AP</span>
+              <span class="label text-primary">{{ initials(nino) }}</span>
             </div>
             <div class="flex-1">
-              <h3 class="label font-medium text-gray-800">Ana Pérez García</h3>
-              <p class="small text-gray-400">DNI: 12345678</p>
+              <h3 class="label font-medium text-gray-800">
+                {{ nino.nombres }} {{ nino.apellidos }}
+              </h3>
+              <p class="small text-gray-400">DNI: {{ nino.dni }}</p>
             </div>
-            <button
-              class="flex h-10 w-10 items-center justify-center rounded-xl bg-green-500 text-white"
+            <span
+              class="rounded-full px-3 py-1 text-xs font-medium"
+              :class="estadoBadge(estados[nino.id])"
             >
-              <IconCheck class="h-5 w-5" />
-            </button>
-          </div>
-
-          <!-- Niño 2 -->
-          <div class="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm">
-            <div class="bg-secondary/10 flex h-10 w-10 items-center justify-center rounded-full">
-              <span class="label text-secondary">CL</span>
-            </div>
-            <div class="flex-1">
-              <h3 class="label font-medium text-gray-800">Carlos López Ramos</h3>
-              <p class="small text-gray-400">DNI: 87654321</p>
-            </div>
+              {{ estadoLabel(estados[nino.id]) }}
+            </span>
             <button
-              class="flex h-10 w-10 items-center justify-center rounded-xl bg-green-500 text-white"
+              class="flex h-10 w-10 items-center justify-center rounded-xl transition-colors"
+              :class="
+                estados[nino.id] === 'FALTA'
+                  ? 'border-2 border-gray-200 bg-gray-50 text-gray-400'
+                  : 'bg-green-500 text-white'
+              "
+              @click="
+                setEstado(nino.id, estados[nino.id] === 'FALTA' ? 'ASISTIO' : 'FALTA')
+              "
             >
-              <IconCheck class="h-5 w-5" />
-            </button>
-          </div>
-
-          <!-- Niño 3 (Ausente) -->
-          <div class="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm">
-            <div class="bg-tertiary/10 flex h-10 w-10 items-center justify-center rounded-full">
-              <span class="label text-tertiary">MR</span>
-            </div>
-            <div class="flex-1">
-              <h3 class="label font-medium text-gray-800">María Rodríguez Silva</h3>
-              <p class="small text-gray-400">DNI: 11223344</p>
-            </div>
-            <button
-              class="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-gray-200 bg-gray-50"
-            >
-              <IconX class="h-5 w-5 text-gray-400" />
-            </button>
-          </div>
-
-          <!-- Niño 4 -->
-          <div class="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm">
-            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-red-50">
-              <span class="label text-red-500">JG</span>
-            </div>
-            <div class="flex-1">
-              <h3 class="label font-medium text-gray-800">Jorge Gonzales Torres</h3>
-              <p class="small text-gray-400">DNI: 55667788</p>
-            </div>
-            <button
-              class="flex h-10 w-10 items-center justify-center rounded-xl bg-green-500 text-white"
-            >
-              <IconCheck class="h-5 w-5" />
-            </button>
-          </div>
-
-          <!-- Niño 5 (Ausente) -->
-          <div class="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm">
-            <div class="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-full">
-              <span class="label text-primary">LM</span>
-            </div>
-            <div class="flex-1">
-              <h3 class="label font-medium text-gray-800">Laura Martínez Vargas</h3>
-              <p class="small text-gray-400">DNI: 99887766</p>
-            </div>
-            <button
-              class="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-gray-200 bg-gray-50"
-            >
-              <IconX class="h-5 w-5 text-gray-400" />
+              <IconX v-if="estados[nino.id] === 'FALTA'" class="h-5 w-5" />
+              <IconCheck v-else class="h-5 w-5" />
             </button>
           </div>
         </div>
 
         <!-- Botón guardar -->
-        <div class="mt-6">
+        <div v-if="children.length > 0" class="mt-6">
           <button
-            class="bg-secondary hover:bg-secondary-dark flex w-full items-center justify-center gap-2 rounded-xl py-3.5 font-semibold text-white shadow-lg transition-all hover:shadow-xl"
+            @click="save"
+            :disabled="saving"
+            class="bg-secondary hover:bg-secondary-dark flex w-full items-center justify-center gap-2 rounded-xl py-3.5 font-semibold text-white shadow-lg transition-all hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-70"
           >
-            <IconDeviceFloppy class="h-5 w-5" />
-            Guardar Asistencia
+            <IconLoader2 v-if="saving" class="h-5 w-5 animate-spin" />
+            <IconDeviceFloppy v-else class="h-5 w-5" />
+            {{ saving ? 'Guardando...' : 'Guardar Asistencia' }}
           </button>
         </div>
       </div>
@@ -213,9 +238,147 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
-import { IconCheck, IconDeviceFloppy, IconLogin, IconLogout, IconX } from '@tabler/icons-vue'
+import {
+  IconCheck,
+  IconClock,
+  IconDeviceFloppy,
+  IconLoader2,
+  IconLogin,
+  IconLogout,
+  IconX,
+} from '@tabler/icons-vue'
+
+import { useChildrenAttendance } from '@/modules/attendance/hooks/useChildrenAttendance'
+import type { AppSelectOption } from '@/shared/components/AppSelect.vue'
+import AppSelect from '@/shared/components/AppSelect.vue'
+import { formatTime, initials, nowHHMM, todayISO } from '@/shared/helpers/date'
+import type { EstadoAsistencia } from '@/shared/interfaces/api'
+import {
+  getMiAsistenciaHoy,
+  marcarAsistenciaDocente,
+} from '@/shared/services/asistencia.service'
 
 const activeTab = ref<'own' | 'children'>('own')
+
+// ============================================
+// Tab: Mi Asistencia
+// ============================================
+const miHoy = ref<{ horaEntrada: string | null; horaSalida: string | null } | null>(null)
+const now = ref(nowHHMM())
+const ownSaving = ref(false)
+const ownError = ref('')
+const ownSuccess = ref('')
+
+const todayLabel = new Date().toLocaleDateString('es-PE', {
+  day: '2-digit',
+  month: 'long',
+  year: 'numeric',
+})
+
+let timer: ReturnType<typeof setInterval>
+
+async function loadMiHoy() {
+  try {
+    miHoy.value = await getMiAsistenciaHoy()
+  } catch {
+    ownError.value = 'No se pudo consultar tu asistencia de hoy.'
+  }
+}
+
+async function markEntrada() {
+  ownSaving.value = true
+  ownError.value = ''
+  ownSuccess.value = ''
+  try {
+    await marcarAsistenciaDocente({ fecha: todayISO(), horaEntrada: nowHHMM() })
+    ownSuccess.value = 'Entrada registrada.'
+    await loadMiHoy()
+  } catch {
+    ownError.value = 'No se pudo registrar la entrada.'
+  } finally {
+    ownSaving.value = false
+  }
+}
+
+async function markSalida() {
+  ownSaving.value = true
+  ownError.value = ''
+  ownSuccess.value = ''
+  try {
+    await marcarAsistenciaDocente({ fecha: todayISO(), horaSalida: nowHHMM() })
+    ownSuccess.value = 'Salida registrada.'
+    await loadMiHoy()
+  } catch {
+    ownError.value = 'No se pudo registrar la salida.'
+  } finally {
+    ownSaving.value = false
+  }
+}
+
+onMounted(() => {
+  loadMiHoy()
+  timer = setInterval(() => {
+    now.value = nowHHMM()
+  }, 1000)
+})
+
+onBeforeUnmount(() => clearInterval(timer))
+
+// ============================================
+// Tab: Asistencia Niños
+// ============================================
+const {
+  salones,
+  selectedSalonId,
+  children,
+  estados,
+  loadingChildren,
+  saving,
+  savedMessage,
+  errorMessage,
+  total,
+  presentes,
+  ausentes,
+  loadSalones,
+  onSalonChange,
+  setEstado,
+  save,
+} = useChildrenAttendance()
+
+const salonOptions = computed<AppSelectOption[]>(() => [
+  { value: '', label: 'Seleccionar salón' },
+  ...salones.value.map((s) => ({
+    value: String(s.id),
+    label: `${s.nombre} • ${s.turno === 'MANANA' ? 'Mañana' : 'Tarde'}`,
+  })),
+])
+
+function estadoLabel(estado?: EstadoAsistencia): string {
+  const labels: Record<EstadoAsistencia, string> = {
+    ASISTIO: 'Asistió',
+    TARDANZA: 'Tardanza',
+    FALTA: 'Falta',
+    JUSTIFICADO: 'Justificado',
+  }
+  return estado ? labels[estado] : 'Sin marcar'
+}
+
+function estadoBadge(estado?: EstadoAsistencia): string {
+  switch (estado) {
+    case 'ASISTIO':
+      return 'bg-green-100 text-green-700'
+    case 'TARDANZA':
+      return 'bg-yellow-100 text-yellow-700'
+    case 'FALTA':
+      return 'bg-red-100 text-red-600'
+    case 'JUSTIFICADO':
+      return 'bg-blue-100 text-blue-700'
+    default:
+      return 'bg-gray-100 text-gray-500'
+  }
+}
+
+loadSalones()
 </script>
