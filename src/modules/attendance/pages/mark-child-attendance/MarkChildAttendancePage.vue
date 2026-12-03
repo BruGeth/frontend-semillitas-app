@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 
-import { IconCheck, IconDeviceFloppy, IconLoader2, IconX } from '@tabler/icons-vue'
+import { IconDeviceFloppy, IconLoader2 } from '@tabler/icons-vue'
 
+import AttendanceStatusSelector from '@/modules/attendance/components/AttendanceStatusSelector.vue'
 import { useChildrenAttendance } from '@/modules/attendance/hooks/useChildrenAttendance'
 import type { AppSelectOption } from '@/shared/components/AppSelect.vue'
 import AppSelect from '@/shared/components/AppSelect.vue'
@@ -134,32 +135,29 @@ onMounted(loadSalones)
         <div
           v-for="nino in children"
           :key="nino.id"
-          class="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm"
+          class="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"
         >
-          <div class="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-full">
-            <span class="label text-primary">{{ initials(nino.nombres, nino.apellidos) }}</span>
+          <div class="flex items-center gap-3.5">
+            <div class="bg-primary/10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
+              <span class="label text-primary">{{ initials(nino.nombres, nino.apellidos) }}</span>
+            </div>
+            <div>
+              <h3 class="label font-medium text-gray-800">
+                {{ nino.nombres }} {{ nino.apellidos }}
+              </h3>
+              <p class="small text-gray-400">DNI: {{ nino.dni }}</p>
+            </div>
           </div>
-          <div class="flex-1">
-            <h3 class="label font-medium text-gray-800">
-              {{ nino.nombres }} {{ nino.apellidos }}
-            </h3>
-            <p class="small text-gray-400">DNI: {{ nino.dni }}</p>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+            <span class="rounded-full px-3 py-1 text-xs font-medium" :class="estadoBadge(estados[nino.id])">
+              {{ estadoLabel(estados[nino.id]) }}
+            </span>
+            <AttendanceStatusSelector
+              :model-value="estados[nino.id]"
+              @update:model-value="setEstado(nino.id, $event)"
+            />
           </div>
-          <span class="rounded-full px-3 py-1 text-xs font-medium" :class="estadoBadge(estados[nino.id])">
-            {{ estadoLabel(estados[nino.id]) }}
-          </span>
-          <button
-            class="flex h-10 w-10 items-center justify-center rounded-xl transition-colors"
-            :class="
-              estados[nino.id] === 'FALTA'
-                ? 'border-2 border-gray-200 bg-gray-50 text-gray-400'
-                : 'bg-green-500 text-white'
-            "
-            @click="setEstado(nino.id, estados[nino.id] === 'FALTA' ? 'ASISTIO' : 'FALTA')"
-          >
-            <IconX v-if="estados[nino.id] === 'FALTA'" class="h-5 w-5" />
-            <IconCheck v-else class="h-5 w-5" />
-          </button>
         </div>
       </div>
 
