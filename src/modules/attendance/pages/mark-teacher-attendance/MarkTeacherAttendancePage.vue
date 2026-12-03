@@ -23,6 +23,7 @@
           Mi Asistencia
         </button>
         <button
+          v-if="authStore.permissions.canMarkChildAttendance"
           @click="activeTab = 'children'"
           class="flex-1 rounded-lg py-3 text-sm font-semibold transition-all"
           :class="
@@ -253,7 +254,9 @@ import {
   getMiAsistenciaHoy,
   marcarAsistenciaDocente,
 } from '@/shared/services/asistencia.service'
+import { useAuthStore } from '@/stores/auth.store'
 
+const authStore = useAuthStore()
 const activeTab = ref<'own' | 'children'>('own')
 
 // ============================================
@@ -374,5 +377,7 @@ function estadoBadge(estado?: EstadoAsistencia): string {
   }
 }
 
-loadSalones()
+if (authStore.permissions.canMarkChildAttendance) {
+  loadSalones()
+}
 </script>

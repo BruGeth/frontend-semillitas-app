@@ -33,6 +33,10 @@ export function useChildrenAttendance() {
     loadingSalones.value = true
     try {
       salones.value = await getSalones()
+      if (salones.value.length > 0 && !selectedSalonId.value && salones.value[0]) {
+        selectedSalonId.value = String(salones.value[0].id)
+        await onSalonChange()
+      }
     } catch {
       errorMessage.value = 'No se pudieron cargar los salones.'
     } finally {
