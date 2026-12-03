@@ -59,6 +59,12 @@ const router = createRouter({
         import('@/modules/enrollment/pages/enrollment-detail/EnrollmentDetailPage.vue'),
       meta: { layout: 'dashboard' },
     },
+    {
+      path: '/salones',
+      name: 'salones',
+      component: () => import('@/modules/enrollment/pages/salones/SalonesPage.vue'),
+      meta: { layout: 'dashboard' },
+    },
 
     // ============================================
     // MÓDULO: ATTENDANCE (Layout: DashboardLayout)

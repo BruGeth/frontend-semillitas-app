@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
-import { IconPlus, IconSearch } from '@tabler/icons-vue'
+import { IconPlus, IconSchool, IconSearch } from '@tabler/icons-vue'
 
 import type { AppSelectOption } from '@/shared/components/AppSelect.vue'
 import AppSelect from '@/shared/components/AppSelect.vue'
@@ -94,13 +94,22 @@ onMounted(async () => {
             <h1 class="h1-white">Matrícula</h1>
             <p class="lead2-white mt-1 text-white/80">Listado de alumnos</p>
           </div>
-          <router-link
-            to="/enrollments/create"
-            class="text-primary flex shrink-0 items-center gap-2 rounded-xl bg-white px-4 py-2.5 font-semibold shadow-lg transition-all hover:shadow-xl"
-          >
-            <IconPlus class="h-5 w-5" />
-            Nueva
-          </router-link>
+          <div class="flex shrink-0 items-center gap-2">
+            <router-link
+              to="/salones"
+              class="flex items-center gap-2 rounded-xl border border-white/30 bg-white/15 px-4 py-2.5 font-semibold text-white transition-all hover:bg-white/25"
+            >
+              <IconSchool class="h-5 w-5" />
+              Salones
+            </router-link>
+            <router-link
+              to="/enrollments/create"
+              class="text-primary flex shrink-0 items-center gap-2 rounded-xl bg-white px-4 py-2.5 font-semibold shadow-lg transition-all hover:shadow-xl"
+            >
+              <IconPlus class="h-5 w-5" />
+              Nueva
+            </router-link>
+          </div>
         </div>
       </div>
     </header>

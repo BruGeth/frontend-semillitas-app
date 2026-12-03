@@ -16,8 +16,22 @@ export async function createSalon(payload: {
   edad: number
   turno: Turno
   capacidad: number
-  docenteId?: number
+  docenteId?: number | null
 }): Promise<Salon> {
   const { data } = await api.post('/api/salones', payload)
+  return data
+}
+
+export async function updateSalon(
+  id: number,
+  payload: {
+    nombre: string
+    edad: number
+    turno: Turno
+    capacidad: number
+    docenteId?: number | null
+  },
+): Promise<Salon> {
+  const { data } = await api.put(`/api/salones/${id}`, payload)
   return data
 }

@@ -94,6 +94,17 @@
           <span class="text-xs">Matrícula</span>
         </router-link>
 
+        <!-- Salones (solo directora) -->
+        <router-link
+          v-if="authStore.permissions.canManageSalones"
+          to="/salones"
+          class="school-nav-link"
+          :class="{ 'is-active': route.path.startsWith('/salones') }"
+        >
+          <IconSchool class="mb-1 h-6 w-6" />
+          <span class="text-xs">Salones</span>
+        </router-link>
+
         <!-- Asistencia (directora y docente) -->
         <router-link
           v-if="authStore.permissions.canAccessAttendance"
@@ -146,6 +157,7 @@ import {
   IconLock,
   IconLogout,
   IconPencil,
+  IconSchool,
   IconShieldOff,
   IconSeedling,
   IconUser,
@@ -187,6 +199,7 @@ const showHeader = computed(() => {
     'enrollments-list',
     'enrollment-create',
     'enrollment-detail',
+    'salones',
     'attendance',
     'teacher-history',
     'mark-child-attendance',

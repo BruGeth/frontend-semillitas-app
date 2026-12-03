@@ -28,6 +28,7 @@ export const useAuthStore = defineStore('auth', () => {
     return {
       // Directora - acceso total
       canAccessEnrollment: role === 'directora',
+      canManageSalones: role === 'directora',
       canAccessAttendance: role === 'directora' || role === 'docente',
       canAccessGrades: role === 'directora' || role === 'docente',
       canViewReport: role === 'directora',
@@ -104,6 +105,7 @@ export const useAuthStore = defineStore('auth', () => {
       'enrollments-list': ['directora'],
       'enrollment-create': ['directora'],
       'enrollment-detail': ['directora'],
+      salones: ['directora'],
       attendance: ['directora', 'docente'],
       'teacher-history': ['directora', 'docente'],
       'mark-child-attendance': ['docente'],
