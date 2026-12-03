@@ -66,7 +66,7 @@ onMounted(loadSalones)
 <template>
   <div class="min-h-screen bg-gray-50 pb-20">
     <!-- Header -->
-    <header class="bg-[#B8D787] p-4 shadow-md">
+    <header class="bg-[#285647] p-4 shadow-md">
       <div class="flex items-center">
         <router-link to="/attendance" class="mr-3 text-white"> ← </router-link>
         <div>
@@ -168,7 +168,7 @@ onMounted(loadSalones)
         <button
           @click="save"
           :disabled="saving"
-          class="w-full rounded-xl bg-[#B8D787] px-4 py-3 font-semibold text-white transition-colors hover:bg-[#a3c474] disabled:cursor-not-allowed disabled:opacity-70"
+          class="w-full rounded-xl bg-[#285647] px-4 py-3 font-semibold text-white transition-colors hover:bg-[#1c4035] disabled:cursor-not-allowed disabled:opacity-70"
         >
           <IconLoader2 v-if="saving" class="mr-2 inline h-5 w-5 animate-spin" />
           <IconDeviceFloppy v-else class="mr-2 inline h-5 w-5" />

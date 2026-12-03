@@ -4,7 +4,7 @@
 
 <template>
   <div
-    class="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#B8D787] to-[#C08461] p-4"
+    class="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#285647] to-[#995735] p-4"
   >
     <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
       <div class="mb-8 text-center">
@@ -21,19 +21,19 @@
             id="email"
             type="email"
             placeholder="Ingrese su correo"
-            class="w-full rounded-xl border border-gray-300 px-4 py-3 transition-colors focus:border-[#B8D787] focus:ring-2 focus:ring-[#B8D787] focus:outline-none"
+            class="w-full rounded-xl border border-gray-300 px-4 py-3 transition-colors focus:border-[#285647] focus:ring-2 focus:ring-[#285647] focus:outline-none"
           />
         </div>
 
         <button
           type="submit"
-          class="w-full rounded-xl bg-[#B8D787] px-4 py-3 font-semibold text-white transition-colors hover:bg-[#a3c474]"
+          class="w-full rounded-xl bg-[#285647] px-4 py-3 font-semibold text-white transition-colors hover:bg-[#1c4035]"
         >
           Enviar enlace
         </button>
 
         <p class="text-center text-sm text-gray-500">
-          <router-link to="/login" class="text-[#C08461] hover:underline">
+          <router-link to="/login" class="text-[#995735] hover:underline">
             Volver al login
           </router-link>
         </p>

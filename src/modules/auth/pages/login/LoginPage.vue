@@ -1,47 +1,35 @@
 <template>
-  <div class="login-page bg-secondary/20 flex min-h-screen flex-col lg:flex-row">
-    <!-- Mitad imagen (solo desktop) -->
-    <div
-      class="login-image relative hidden w-full items-center justify-center overflow-hidden rounded-r-[2.5rem] lg:flex lg:w-1/2"
-    >
-      <!-- Overlay degradado -->
-      <div class="from-primary/70 to-secondary/30 absolute inset-0 bg-gradient-to-r via-black/50" />
-
-      <!-- Contenido -->
-      <div class="relative z-10 flex flex-col items-center justify-center p-12 text-center">
-        <div
-          class="mb-6 inline-flex h-24 w-24 items-center justify-center rounded-3xl bg-white/20 backdrop-blur-sm"
-        >
-          <IconSeedling class="h-14 w-14 text-white" />
-        </div>
-        <h1 class="display-white text-white">Semillitas<br />del Saber</h1>
-        <p class="lead-white mt-4 max-w-md text-white/90">
-          Plataforma de gestión escolar para nivel inicial. Controla matrículas, asistencia y
-          evaluaciones de tus pequeños en un solo lugar.
-        </p>
+  <div class="login-page flex min-h-screen flex-col lg:flex-row">
+    <aside class="login-image relative hidden overflow-hidden lg:flex lg:w-1/2" aria-label="Semillitas del Saber">
+      <div class="brand-hero-copy">
+        <div class="brand-eyebrow"><IconSeedling class="h-6 w-6" /> SEMILLITAS DEL SABER</div>
+        <h1>Donde aprender<br/>es <em>crecer.</em></h1>
+        <p>Cada pequeño descubrimiento abre un mundo de posibilidades. Acompañemos juntos ese camino.</p>
+        <div class="brand-pills"><span>Matrícula</span><span>Asistencia</span><span>Evaluaciones</span></div>
       </div>
-    </div>
-
+      <img src="/images/semillitas-aula.webp" class="brand-art" alt="" width="1440" height="960" fetchpriority="high" />
+      <p class="brand-foot">Sembramos curiosidad. Cultivamos confianza.</p>
+    </aside>
     <!-- Mitad formulario -->
     <div class="flex w-full flex-1 items-center justify-center p-6 sm:p-10 lg:w-1/2 lg:flex-none">
       <div class="w-full max-w-md">
         <!-- Logo -->
         <div class="mb-8 text-center">
           <div
-            class="bg-primary mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl shadow-lg"
+            class="bg-primary mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl shadow-lg"
           >
-            <IconSeedling class="h-12 w-12 text-white" />
+            <IconSeedling class="h-9 w-9 text-white" />
           </div>
-          <h2 class="h2-hero text-gray-900">Iniciar Sesión</h2>
-          <p class="lead2 mt-2 text-gray-500">Sistema de Gestión</p>
+          <h2 class="h2-hero text-gray-900">Tu espacio para crecer</h2>
+          <p class="lead2 mt-2 text-gray-500">Bienvenido a nuestra comunidad educativa.</p>
         </div>
 
         <!-- Card de Login -->
-        <div class="rounded-3xl bg-white p-8 shadow-2xl">
+        <div class="login-card rounded-3xl bg-white p-6 sm:p-8"><p class="editorial-tag">ACCESO A LA COMUNIDAD</p>
           <form class="space-y-5" @submit.prevent="handleSubmit">
             <!-- Mensaje de error -->
             <p
-              v-if="errorMessage"
+              v-if="errorMessage" role="alert"
               class="flex items-center gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600"
             >
               <IconAlertCircle class="h-5 w-5 shrink-0" />
@@ -50,10 +38,11 @@
 
             <!-- Campo DNI/Usuario -->
             <div>
-              <label class="label mb-2 block text-gray-700">DNI o Usuario</label>
+              <label for="login-dni" class="label mb-2 block text-gray-700">DNI o Usuario</label>
               <div class="relative">
                 <IconUser class="absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-gray-400" />
                 <input
+                  id="login-dni"
                   v-model="dni"
                   type="text"
                   placeholder="Ingrese su DNI o usuario"
@@ -65,10 +54,11 @@
 
             <!-- Campo Contraseña -->
             <div>
-              <label class="label mb-2 block text-gray-700">Contraseña</label>
+              <label for="login-password" class="label mb-2 block text-gray-700">Contraseña</label>
               <div class="relative">
                 <IconLock class="absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-gray-400" />
                 <input
+                  id="login-password"
                   v-model="password"
                   :type="showPassword ? 'text' : 'password'"
                   placeholder="Ingrese su contraseña"
@@ -100,6 +90,7 @@
             </button>
           </form>
         </div>
+        <router-link to="/" class="mt-6 block text-center text-sm font-semibold text-primary">Volver al inicio</router-link>
       </div>
     </div>
   </div>
@@ -149,12 +140,3 @@ async function handleSubmit() {
 }
 </script>
 
-<style scoped>
-/* Fondo de la mitad imagen - misma imagen del hero */
-.login-image {
-  background-image: url('/images/hero-bg.jpg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-</style>
