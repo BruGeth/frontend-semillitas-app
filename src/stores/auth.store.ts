@@ -1,5 +1,4 @@
 import { computed, ref } from 'vue'
-
 import { defineStore } from 'pinia'
 
 import type { LoginResponse, User, UserRole } from '@/shared/interfaces/api'
@@ -78,13 +77,27 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('auth_token')
   }
 
+  function isJwtExpired(jwt: string): boolean {
+    try {
+      const payloadSegment = jwt.split('.')[1]
+      if (!payloadSegment) return true
+      const base64 = payloadSegment.replace(/-/g, '+').replace(/_/g, '/')
+      const payload = JSON.parse(atob(base64)) as { exp?: number }
+      return typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()
+    } catch {
+      return true
+    }
+  }
+
   function restoreSession() {
     const savedUser = localStorage.getItem('auth_user')
     const savedToken = localStorage.getItem('auth_token')
 
-    if (savedUser && savedToken) {
+    if (savedUser && savedToken && !isJwtExpired(savedToken)) {
       user.value = JSON.parse(savedUser)
       token.value = savedToken
+    } else if (savedUser || savedToken) {
+      logout()
     }
   }
 
