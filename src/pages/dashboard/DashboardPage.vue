@@ -91,7 +91,7 @@
           <!-- Notas (directora y docente) -->
           <router-link
             v-if="authStore.permissions.canAccessGrades"
-            to="/grades"
+            :to="authStore.userRole === 'docente' ? '/grades/evaluate' : '/grades'"
             class="dashboard-link"
           >
             <div class="bg-tertiary/10 flex h-14 w-14 items-center justify-center rounded-2xl">
@@ -100,6 +100,22 @@
             <div class="flex-1">
               <h3 class="dashboard-link-title">Notas</h3>
               <p class="small text-gray-500">Evaluar y registrar notas</p>
+            </div>
+            <IconChevronRight class="h-5 w-5 text-gray-400" />
+          </router-link>
+
+          <!-- Salones (solo directora) -->
+          <router-link
+            v-if="authStore.permissions.canManageSalones"
+            to="/salones"
+            class="dashboard-link"
+          >
+            <div class="bg-primary/10 flex h-14 w-14 items-center justify-center rounded-2xl">
+              <IconSchool class="text-primary h-7 w-7" />
+            </div>
+            <div class="flex-1">
+              <h3 class="dashboard-link-title">Salones</h3>
+              <p class="small text-gray-500">Configurar aulas, turnos y docentes</p>
             </div>
             <IconChevronRight class="h-5 w-5 text-gray-400" />
           </router-link>
@@ -137,9 +153,11 @@ import {
   IconHelpCircle,
   IconLogout,
   IconMoon,
+  IconSchool,
   IconSun,
 } from '@tabler/icons-vue'
 
+import { getNinosPorSalon } from '@/shared/services/academico.service'
 import { buscarNinos } from '@/shared/services/matricula.service'
 import { getSalones } from '@/shared/services/salon.service'
 import { useAuthStore } from '@/stores/auth.store'
@@ -180,18 +198,23 @@ const statsLoaded = ref(false)
 async function loadStats() {
   if (!canViewEnrollmentStats.value) return
   try {
-    const [ninos, salones] = await Promise.all([buscarNinos(''), getSalones()])
+    const salones = await getSalones()
     const map: Record<number, string> = {}
     for (const s of salones) map[s.id] = s.turno
 
+    const listaNinos =
+      authStore.userRole === 'directora'
+        ? await buscarNinos('')
+        : (await Promise.all(salones.map((s) => getNinosPorSalon(s.id)))).flat()
+
     let manana = 0
     let tarde = 0
-    for (const n of ninos) {
+    for (const n of listaNinos) {
       const turno = n.salonId != null ? map[n.salonId] : undefined
       if (turno === 'MANANA') manana++
       else if (turno === 'TARDE') tarde++
     }
-    stats.value = { manana, tarde, total: ninos.length }
+    stats.value = { manana, tarde, total: listaNinos.length }
     statsLoaded.value = true
   } catch {
     /* el dashboard sigue funcionando sin stats */

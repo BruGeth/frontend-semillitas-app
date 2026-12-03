@@ -85,12 +85,13 @@
         </div>
 
         <!-- Botón continuar -->
-        <button
-          class="bg-tertiary hover:bg-tertiary-dark mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 font-semibold text-gray-900 shadow-lg transition-all hover:shadow-xl"
+        <router-link
+          to="/grades/evaluate"
+          class="bg-tertiary hover:bg-tertiary-dark mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 font-semibold text-white shadow-lg transition-all hover:shadow-xl"
         >
           <IconArrowRight class="h-5 w-5" />
           Continuar a Evaluación
-        </button>
+        </router-link>
       </div>
     </main>
   </div>
@@ -109,8 +110,8 @@ import {
   IconUpload,
 } from '@tabler/icons-vue'
 
-import AppSelect from '@/shared/components/AppSelect.vue'
 import type { AppSelectOption } from '@/shared/components/AppSelect.vue'
+import AppSelect from '@/shared/components/AppSelect.vue'
 
 const areaFilter = ref('')
 const bimestreFilter = ref('')
