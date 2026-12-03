@@ -163,7 +163,9 @@ onMounted(async () => {
               <td class="px-4 py-3">
                 <div class="flex items-center gap-3">
                   <div class="bg-primary/10 flex h-9 w-9 items-center justify-center rounded-full">
-                    <span class="label text-primary">{{ initials(a.nino) }}</span>
+                    <span class="label text-primary">
+                      {{ initials(a.nino.nombres, a.nino.apellidos) }}
+                    </span>
                   </div>
                   <div>
                     <p class="label font-medium text-gray-800">

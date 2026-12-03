@@ -137,7 +137,7 @@ onMounted(loadSalones)
           class="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm"
         >
           <div class="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-full">
-            <span class="label text-primary">{{ initials(nino) }}</span>
+            <span class="label text-primary">{{ initials(nino.nombres, nino.apellidos) }}</span>
           </div>
           <div class="flex-1">
             <h3 class="label font-medium text-gray-800">
