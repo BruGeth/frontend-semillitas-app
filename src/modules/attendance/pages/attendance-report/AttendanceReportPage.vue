@@ -5,7 +5,7 @@ import { IconSearch } from '@tabler/icons-vue'
 
 import type { AppSelectOption } from '@/shared/components/AppSelect.vue'
 import AppSelect from '@/shared/components/AppSelect.vue'
-import { initials, todayISO } from '@/shared/helpers/date'
+import { formatTime, initials, todayISO } from '@/shared/helpers/date'
 import type { Asistencia, EstadoAsistencia, Salon } from '@/shared/interfaces/api'
 import { getAsistenciasPorSalon } from '@/shared/services/asistencia.service'
 import { getSalones } from '@/shared/services/salon.service'
@@ -176,7 +176,7 @@ onMounted(async () => {
                 </div>
               </td>
               <td class="px-4 py-3 text-center">
-                <span class="small text-gray-600">{{ a.hora }}</span>
+                <span class="small text-gray-600">{{ formatTime(a.hora) }}</span>
               </td>
               <td class="px-4 py-3 text-center">
                 <span class="rounded-full px-3 py-1 text-xs font-medium" :class="estadoBadge(a.estado)">
