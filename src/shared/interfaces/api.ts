@@ -123,11 +123,82 @@ export interface Auditoria {
   fecha: string
 }
 
+export type EstadoMatricula = 'PREINSCRITO' | 'MATRICULADO' | 'TRASLADADO' | 'RETIRADO'
+
 export interface Matricula {
   id: number
   codigo: string | null
   ninoId: number
   anio: number
-  estado: 'PREINSCRITO' | 'MATRICULADO' | 'TRASLADADO' | 'RETIRADO'
+  estado: EstadoMatricula
   creadoEn: string
+}
+
+export interface DocenteResumen {
+  id: number
+  dni: string
+  nombres: string
+  apellidos: string
+  email: string | null
+  telefono: string | null
+  seccion: string | null
+}
+
+export interface NinoAcademico {
+  id: number
+  dni: string
+  nombres: string
+  apellidos: string
+  fechaNacimiento: string
+  salonId: number | null
+  salonNombre: string | null
+  salonTurno: Turno | null
+  apoderadoId: number
+  apoderadoNombre: string | null
+  apoderadoDni: string | null
+  apoderadoTelefono: string | null
+  matriculaCodigo: string | null
+  matriculaEstado: EstadoMatricula | null
+}
+
+export type Calificacion = 'AD' | 'A' | 'B' | 'C'
+
+export interface EvaluacionItem {
+  id: number
+  ninoId: number
+  ninoNombre: string
+  ninoDni: string
+  docenteId: number
+  docenteNombre: string
+  area: string
+  periodo: string
+  calificacion: Calificacion
+  conclusion: string | null
+  fecha: string
+}
+
+export interface HijoFamilia {
+  id: number
+  dni: string
+  nombres: string
+  apellidos: string
+  fechaNacimiento: string
+  salonId: number | null
+  salonNombre: string | null
+  salonEdad: number | null
+  salonTurno: Turno | null
+  docenteNombre: string | null
+  docenteEmail: string | null
+  docenteTelefono: string | null
+  matriculaCodigo: string | null
+  matriculaEstado: EstadoMatricula | null
+}
+
+export interface AsistenciaFamilia {
+  id: number
+  fecha: string
+  hora: string
+  turno: Turno
+  estado: EstadoAsistencia
+  salonNombre: string | null
 }
