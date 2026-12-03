@@ -43,9 +43,9 @@
   </div>
 
   <!-- Layout principal (autenticado + tiene permisos) -->
-  <div v-else class="min-h-screen bg-gray-50 pb-20">
+  <div v-else class="school-shell min-h-screen">
     <!-- Header dinámico -->
-    <header v-if="showHeader" class="bg-primary p-4 shadow-md">
+    <header v-if="showHeader" class="school-topbar">
       <slot name="header">
         <div class="flex items-center justify-between">
           <div>
@@ -64,18 +64,20 @@
     </header>
 
     <!-- Contenido principal -->
-    <main>
+    <main class="school-content" id="main-content">
       <slot />
     </main>
 
     <!-- Bottom Navigation -->
-    <nav class="fixed right-0 bottom-0 left-0 border-t border-gray-200 bg-white">
-      <div class="flex items-center justify-around py-2">
+    <nav class="school-nav" aria-label="Navegación principal">
+      <router-link to="/dashboard" class="school-brand"><IconSeedling class="h-8 w-8"/><div><strong>Semillitas</strong><small>DEL SABER</small></div></router-link>
+      <div class="school-nav-label">COMUNIDAD EDUCATIVA</div>
+      <div class="school-nav-links">
         <!-- Inicio -->
         <router-link
           to="/dashboard"
-          class="flex flex-col items-center px-4 py-2 text-gray-500 transition-colors"
-          :class="{ 'text-primary': route.path.startsWith('/dashboard') }"
+          class="school-nav-link"
+          :class="{ 'is-active': route.path.startsWith('/dashboard') }"
         >
           <IconHome class="mb-1 h-6 w-6" />
           <span class="text-xs">Inicio</span>
@@ -85,8 +87,8 @@
         <router-link
           v-if="authStore.permissions.canAccessEnrollment"
           to="/enrollments"
-          class="flex flex-col items-center px-4 py-2 text-gray-500 transition-colors"
-          :class="{ 'text-primary': route.path.startsWith('/enrollments') }"
+          class="school-nav-link"
+          :class="{ 'is-active': route.path.startsWith('/enrollments') }"
         >
           <IconClipboardList class="mb-1 h-6 w-6" />
           <span class="text-xs">Matrícula</span>
@@ -96,8 +98,8 @@
         <router-link
           v-if="authStore.permissions.canAccessAttendance"
           to="/attendance"
-          class="flex flex-col items-center px-4 py-2 text-gray-500 transition-colors"
-          :class="{ 'text-primary': route.path.startsWith('/attendance') }"
+          class="school-nav-link"
+          :class="{ 'is-active': route.path.startsWith('/attendance') }"
         >
           <IconCircleCheck class="mb-1 h-6 w-6" />
           <span class="text-xs">Asistencia</span>
@@ -107,8 +109,8 @@
         <router-link
           v-if="authStore.permissions.canAccessGrades"
           to="/grades"
-          class="flex flex-col items-center px-4 py-2 text-gray-500 transition-colors"
-          :class="{ 'text-primary': route.path.startsWith('/grades') }"
+          class="school-nav-link"
+          :class="{ 'is-active': route.path.startsWith('/grades') }"
         >
           <IconPencil class="mb-1 h-6 w-6" />
           <span class="text-xs">Notas</span>
@@ -118,13 +120,14 @@
         <router-link
           v-if="authStore.permissions.canAccessConsultation"
           to="/consultation"
-          class="flex flex-col items-center px-4 py-2 text-gray-500 transition-colors"
-          :class="{ 'text-primary': route.path.startsWith('/consultation') }"
+          class="school-nav-link"
+          :class="{ 'is-active': route.path.startsWith('/consultation') }"
         >
           <IconHelpCircle class="mb-1 h-6 w-6" />
           <span class="text-xs">Consulta</span>
         </router-link>
       </div>
+      <div class="school-nav-footer"><p class="school-nav-motto">Cada día, una nueva semilla.</p><div class="school-profile"><IconUser class="h-5 w-5"/><div><strong>{{ authStore.userName }}</strong><small>{{ authStore.userRole }}</small></div></div><button type="button" class="school-logout" @click="handleLogout"><IconLogout class="h-5 w-5"/> Cerrar sesión</button></div>
     </nav>
   </div>
 </template>
@@ -144,6 +147,8 @@ import {
   IconLogout,
   IconPencil,
   IconShieldOff,
+  IconSeedling,
+  IconUser,
 } from '@tabler/icons-vue'
 
 import { useAuthStore } from '@/stores/auth.store'

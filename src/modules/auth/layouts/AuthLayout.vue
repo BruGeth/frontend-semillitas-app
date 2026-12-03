@@ -6,7 +6,7 @@
   >
     <div class="text-center">
       <div
-        class="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-[#B8D787] border-t-transparent"
+        class="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-[#285647] border-t-transparent"
       />
       <p class="text-gray-500">Ya has iniciado sesión. Redirigiendo...</p>
     </div>

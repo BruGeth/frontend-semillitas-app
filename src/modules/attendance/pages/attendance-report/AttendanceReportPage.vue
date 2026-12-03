@@ -87,7 +87,7 @@ onMounted(async () => {
 <template>
   <div class="min-h-screen bg-gray-50 pb-20">
     <!-- Header -->
-    <header class="bg-[#B8D787] p-4 shadow-md">
+    <header class="bg-[#285647] p-4 shadow-md">
       <div class="flex items-center">
         <router-link to="/attendance" class="mr-3 text-white"> ← </router-link>
         <div>
@@ -105,7 +105,7 @@ onMounted(async () => {
         <input
           v-model="fecha"
           type="date"
-          class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-[#B8D787] focus:outline-none"
+          class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-[#285647] focus:outline-none"
         />
       </div>
 

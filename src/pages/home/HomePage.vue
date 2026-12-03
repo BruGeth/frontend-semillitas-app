@@ -8,7 +8,7 @@
           <div class="bg-primary flex h-10 w-10 items-center justify-center rounded-xl">
             <IconSeedling class="h-6 w-6 text-white" />
           </div>
-          <label class="text-gray-900">Semillitas</label>
+          <span class="editorial-brand">Semillitas <small>DEL SABER</small></span>
         </router-link>
 
         <!-- Botón Login / Dashboard -->
@@ -34,27 +34,26 @@
     <!-- ========== HERO ========== -->
     <section class="hero-section relative flex min-h-screen items-center justify-center">
       <!-- Overlay degradado -->
-      <div class="from-primary/70 to-secondary/30 absolute inset-0 bg-gradient-to-r via-black/50" />
+      <div class="hero-overlay absolute inset-0" />
 
       <!-- Contenido hero -->
-      <div class="relative z-10 mx-auto max-w-7xl px-4 py-32 text-center sm:px-6 lg:px-8">
+      <div class="hero-copy relative z-10 mx-auto max-w-7xl px-4 py-32 sm:px-6 lg:px-8">
         <span
-          class="h1-badge-primary bg-primary/20 text-primary mb-6 inline-block rounded-full px-5 py-2 backdrop-blur-sm"
+          class="h1-badge-primary bg-white/15 text-white mb-6 inline-block rounded-full px-5 py-2 backdrop-blur-sm"
         >
           Educación Inicial
         </span>
 
-        <h1 class="display-white mb-6 text-white">Semillitas<br />del Saber</h1>
+        <h1 class="display-white mb-6 text-white">Sembramos hoy,<br /><em>crecemos juntos.</em></h1>
 
-        <p class="lead-white mx-auto mb-10 max-w-2xl text-white/90">
-          Plataforma de gestión escolar para nivel inicial. Controla matrículas, asistencia y
-          evaluaciones de tus pequeños en un solo lugar.
+        <p class="lead-white mb-10 max-w-xl text-white/90">
+          Una comunidad que acompaña cada descubrimiento. Conecta la gestión escolar, el aula y la familia en un solo espacio.
         </p>
 
-        <div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
           <router-link
             to="/login"
-            class="bg-primary hover:bg-primary-dark flex items-center gap-2 rounded-2xl px-8 py-4 font-semibold text-white shadow-xl transition-all hover:shadow-2xl"
+            class="hero-cta flex items-center gap-2 rounded-2xl px-8 py-4 font-semibold transition-all"
           >
             <IconArrowRight class="h-5 w-5" />
             Comenzar ahora
@@ -67,6 +66,7 @@
           </a>
         </div>
       </div>
+      <div class="hero-photo"><img src="/images/semillitas-aula.webp" alt="Docente y niños aprendiendo a cultivar una planta" width="1440" height="960" fetchpriority="high" /><div class="hero-photo-caption"><span>01 / APRENDER HACIENDO</span><strong>La curiosidad es la primera semilla.</strong></div></div>
     </section>
 
     <!-- ========== CARACTERÍSTICAS ========== -->
@@ -78,7 +78,7 @@
           >
             Nuestros módulos
           </span>
-          <h2 class="h2-hero mb-4 text-gray-900">Todo lo que tu institución necesita</h2>
+          <h2 class="h2-hero mb-4 text-gray-900">Cada día cuenta, cada niño importa</h2>
           <p class="lead2 text-gray-500">
             Herramientas simples para el día a día de docentes, directores y padres.
           </p>
@@ -135,7 +135,7 @@
     <!-- ========== CTA FINAL ========== -->
     <section class="from-primary to-primary-dark bg-gradient-to-r py-16">
       <div class="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-        <h2 class="h2-hero-white mb-4 text-white">¿Listo para empezar?</h2>
+        <h2 class="h2-hero-white mb-4 text-white">Hagamos crecer nuestra comunidad</h2>
         <p class="lead-white mx-auto mb-8 max-w-xl text-white/90">
           Únete a la comunidad Semillitas y simplifica la gestión de tu institución educativa.
         </p>
@@ -185,12 +185,3 @@ import { useAuthStore } from '@/stores/auth.store'
 const authStore = useAuthStore()
 </script>
 
-<style>
-/* Fondo del hero - imagen local (sin scoped para aplicar a la sección) */
-.hero-section {
-  background-image: url('/images/hero-bg.jpg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-</style>
