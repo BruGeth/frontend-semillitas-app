@@ -31,9 +31,31 @@ export interface Usuario {
   apellidos: string
   telefono: string | null
   email: string | null
+  direccion?: string | null
   seccion: string | null
   rol: Rol
   activo: boolean
+}
+
+export interface ApoderadoResponse {
+  id: number
+  dni: string
+  nombres: string
+  apellidos: string
+  telefono: string | null
+  email: string | null
+  direccion: string | null
+  activo: boolean
+}
+
+export interface RegistrarApoderadoPayload {
+  dni: string
+  nombres: string
+  apellidos: string
+  telefono: string
+  email: string
+  direccion: string
+  password?: string
 }
 
 export interface Nino {
