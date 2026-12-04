@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import {
@@ -19,9 +19,12 @@ import {
 } from '@tabler/icons-vue'
 
 import ApoderadoRegisterModal from '@/modules/enrollment/components/ApoderadoRegisterModal.vue'
+import type { AppSelectOption } from '@/shared/components/AppSelect.vue'
+import AppSelect from '@/shared/components/AppSelect.vue'
 import { initials } from '@/shared/helpers/date'
-import type { ApoderadoResponse } from '@/shared/interfaces/api'
+import type { ApoderadoResponse, Salon } from '@/shared/interfaces/api'
 import { buscarApoderadoPorDni, preinscribirNino } from '@/shared/services/matricula.service'
+import { getSalones } from '@/shared/services/salon.service'
 
 const router = useRouter()
 
@@ -39,6 +42,24 @@ const dniNino = ref('')
 const nombres = ref('')
 const apellidos = ref('')
 const fechaNacimiento = ref('')
+const salones = ref<Salon[]>([])
+const selectedSalonId = ref('')
+
+const salonOptions = computed<AppSelectOption[]>(() => [
+  { value: '', label: 'Asignar más tarde (Preinscrito)' },
+  ...salones.value.map((s) => ({
+    value: String(s.id),
+    label: `${s.nombre} • ${s.edad} años • ${s.turno === 'MANANA' ? 'Mañana' : 'Tarde'} (Cap. ${s.capacidad})`,
+  })),
+])
+
+onMounted(async () => {
+  try {
+    salones.value = await getSalones()
+  } catch {
+    // Permite completar la preinscripción incluso si no cargan los salones
+  }
+})
 
 const saving = ref(false)
 const errorMessage = ref('')
@@ -151,17 +172,24 @@ async function handleSubmit() {
       apellidos: apellidos.value.trim(),
       fechaNacimiento: fechaNacimiento.value,
       dniApoderado: dniApo,
+      salonId: selectedSalonId.value ? Number(selectedSalonId.value) : null,
     })
     successCodigo.value = res.codigo
     setTimeout(() => router.push('/enrollments'), 1500)
   } catch (error) {
-    const status = (error as { response?: { status?: number } }).response?.status
+    const err = error as {
+      response?: { status?: number; data?: { message?: string; error?: string } }
+    }
+    const status = err.response?.status
+    const backendMessage = err.response?.data?.message || err.response?.data?.error
     if (status === 404) {
-      errorMessage.value = 'El apoderado no está registrado o no tiene rol PADRE.'
+      errorMessage.value = backendMessage || 'El apoderado o salón indicado no está registrado.'
     } else if (status === 409) {
-      errorMessage.value = 'El niño ya está registrado (DNI duplicado).'
+      errorMessage.value =
+        backendMessage || 'El niño ya está registrado o el salón alcanzó su capacidad máxima.'
     } else if (status === 400) {
-      errorMessage.value = 'Datos inválidos. Verifica el DNI y la fecha de nacimiento.'
+      errorMessage.value =
+        backendMessage || 'Datos inválidos. Verifica el DNI, la fecha de nacimiento o el salón elegido.'
     } else {
       errorMessage.value = 'No se pudo registrar la matrícula.'
     }
@@ -430,6 +458,23 @@ async function handleSubmit() {
                 />
               </div>
             </div>
+          </div>
+
+          <!-- Paso opcional: Salón inicial -->
+          <div class="rounded-xl border border-gray-100 bg-gray-50/70 p-4">
+            <label class="label mb-2 block font-medium text-gray-700">
+              Salón Inicial (opcional)
+            </label>
+            <AppSelect
+              v-model="selectedSalonId"
+              :options="salonOptions"
+              placeholder="Asignar más tarde (Preinscrito)"
+            />
+            <p class="mt-2 text-xs text-gray-500">
+              Si seleccionas un salón, la matrícula se registrará directamente como
+              <strong>MATRICULADO</strong>; de lo contrario quedará como
+              <strong>PREINSCRITO</strong> y podrás asignarlo luego desde el detalle.
+            </p>
           </div>
 
           <!-- Botón Guardar -->

@@ -2,9 +2,28 @@
   <div class="min-h-screen bg-gray-50 pb-24">
     <!-- Header -->
     <header class="from-secondary to-secondary-dark bg-gradient-to-r p-6 pb-8">
-      <div class="mx-auto max-w-7xl">
-        <h1 class="h2-hero-white text-2xl font-bold text-white">Asistencia</h1>
-        <p class="span-white mt-1 text-white/70">Marcar asistencia diaria</p>
+      <div class="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 class="h2-hero-white text-2xl font-bold text-white">Asistencia</h1>
+          <p class="span-white mt-1 text-white/70">Marcar asistencia diaria</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <router-link
+            to="/attendance/history"
+            class="flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-2 text-sm font-medium text-white backdrop-blur transition-colors hover:bg-white/25"
+          >
+            <IconHistory class="h-4 w-4" />
+            Historial docente
+          </router-link>
+          <router-link
+            v-if="authStore.permissions.canViewReport"
+            to="/attendance/report"
+            class="flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-2 text-sm font-medium text-white backdrop-blur transition-colors hover:bg-white/25"
+          >
+            <IconChartBar class="h-4 w-4" />
+            Reporte general
+          </router-link>
+        </div>
       </div>
     </header>
 
@@ -237,8 +256,10 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import {
+  IconChartBar,
   IconClock,
   IconDeviceFloppy,
+  IconHistory,
   IconLoader2,
   IconLogin,
   IconLogout,
