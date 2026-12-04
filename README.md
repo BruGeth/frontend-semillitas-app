@@ -1,48 +1,34 @@
-# frontend-semillitas-app
+# Frontend — Sistema Semillitas
 
-This template should help get you started developing with Vue 3 in Vite.
+Aplicación web en Vue 3, TypeScript, Vite y Tailwind CSS para la gestión escolar del colegio inicial Semillitas.
 
-## Recommended IDE Setup
-
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+## Requisitos e Instalación Local
 
 ```sh
 pnpm install
 ```
 
-### Compile and Hot-Reload for Development
+Configurar el endpoint del backend en `.env.local` (opcional en desarrollo si corre en localhost):
 
 ```sh
-pnpm dev
+VITE_API_URL=https://backend-semillitas-app-fmjo.onrender.com
 ```
 
-### Type-Check, Compile and Minify for Production
+### Desarrollo, Validación y Compilación
 
 ```sh
-pnpm build
+pnpm dev        # Servidor local de desarrollo
+pnpm build      # Verificación TypeScript (vue-tsc) + build de producción
+pnpm lint       # Oxlint + ESLint
 ```
 
-### Lint with [ESLint](https://eslint.org/)
+## Módulos por Rol
 
-```sh
-pnpm lint
-```
+- **Directora (`directora`)**: Matrículas (creación con búsqueda/registro de apoderado y asignación de salón), Salones, Asistencia docente y Reporte general (`/attendance/report`), Calificaciones (`/grades`).
+- **Docente (`docente`)**: Marcado de asistencia diaria propia y de niños de su salón (`/attendance`), historial docente (`/attendance/history`), registro de calificaciones y conclusiones (`/grades`).
+- **Padre / Apoderado (`padre`)**: Consulta de hijos vinculados, salón, docente a cargo, asistencia diaria y calificaciones (`/consultation`).
+
+## Despliegue en Vercel
+
+- `vercel.json` configura el rewrite SPA (`/(.*) -> /index.html`) para permitir recargas directas en cualquier ruta sin errores `404`.
+- Variable de entorno requerida en Vercel: `VITE_API_URL` apuntando al servicio backend en Render.
