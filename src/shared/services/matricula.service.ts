@@ -12,6 +12,7 @@ export async function preinscribirNino(payload: {
   apellidos: string
   fechaNacimiento: string
   dniApoderado: string
+  salonId?: number | null
 }): Promise<{ id: number; codigo: string; estado: string }> {
   const { data } = await api.post('/api/matriculas', payload)
   return data
